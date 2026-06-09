@@ -109,14 +109,19 @@ CampusMate_AI/
 ## Screenshots
 
 ### Chatbot Working
+<img width="960" height="413" alt="Chat_working" src="https://github.com/user-attachments/assets/1b988e98-b92b-44be-bb8d-fb0d4f4dd2dc" />
 
 ### Application Eligibility Check
+<img width="761" height="353" alt="Application_eligibility_check" src="https://github.com/user-attachments/assets/18a89d76-e65e-4261-ade4-7ec4181a8d0b" />
 
 ### Backend Running
+<img width="395" height="209" alt="Backend_running" src="https://github.com/user-attachments/assets/c575ecdd-cd4f-4a2f-a152-7cce0c89f624" />
 
 ### Document Upload
+<img width="762" height="208" alt="04_Document_upload" src="https://github.com/user-attachments/assets/3a002d77-6eba-43b5-9c47-eb7ff3b2bded" />
 
 ### Application Preview
+<img width="358" height="195" alt="Application_preview" src="https://github.com/user-attachments/assets/e25e3a7c-4027-46af-b988-41eb8812e10a" />
 
 ## Installation and Setup
 
