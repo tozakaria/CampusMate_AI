@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CampusMate — AI Student Support</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #0B1A2E;
+    --navy-mid: #152540;
+    --navy-light: #1E3560;
+    --accent: #3BAFDA;
+    --accent-dim: #2490BE;
+    --gold: #F2A83B;
+    --gold-dim: #D4882A;
+    --success: #27AE7A;
+    --danger: #E04F4F;
+    --warn: #F0A43A;
+    --text: #EAF0F8;
+    --text-muted: #8BA4C0;
+    --text-faint: #4F6880;
+    --surface: #152540;
+    --surface-2: #1E3560;
+    --surface-3: #243F72;
+    --border: rgba(59,175,218,0.18);
+    --border-bright: rgba(59,175,218,0.4);
+    --radius: 14px;
+    --radius-sm: 8px;
+    --font-display: 'DM Serif Display', serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  html { background: var(--navy); color: var(--text); font-family: var(--font-body); font-size: 15px; min-height: 100vh; }
+  body { min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* ---- LAYOUT ---- */
+  .app { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px; height: 58px; flex-shrink: 0;
+    background: var(--navy-mid); border-bottom: 1px solid var(--border);
+  }
+  .topbar-logo { display: flex; align-items: center; gap: 10px; }
+  .logo-mark {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), #1A78A0);
+    display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0;
+  }
+  .logo-text { font-family: var(--font-display); font-size: 20px; color: var(--text); letter-spacing: 0.3px; }
+  .logo-badge { font-size: 11px; background: rgba(59,175,218,0.18); color: var(--accent); padding: 2px 8px; border-radius: 20px; margin-left: 4px; font-weight: 500; }
+
+  .topbar-nav { display: flex; gap: 4px; }
+  .nav-btn {
+    background: transparent; border: none; color: var(--text-muted); font-family: var(--font-body);
+    font-size: 14px; padding: 7px 14px; border-radius: var(--radius-sm); cursor: pointer;
+    transition: background 0.15s, color 0.15s; display: flex; align-items: center; gap: 6px;
+  }
+  .nav-btn.active, .nav-btn:hover { background: var(--surface-2); color: var(--text); }
+  .nav-btn.active { color: var(--accent); }
+
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); box-shadow: 0 0 6px var(--success); }
+  .status-label { font-size: 12px; color: var(--text-muted); }
+  .user-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--surface-3); border: 1.5px solid var(--border-bright);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 500; color: var(--accent); cursor: pointer;
+  }
+
+  /* ---- MAIN CONTENT AREA ---- */
+  .main { display: flex; flex: 1; overflow: hidden; }
+
+  /* ---- SIDEBAR ---- */
+  .sidebar {
+    width: 240px; flex-shrink: 0; background: var(--navy-mid);
+    border-right: 1px solid var(--border); display: flex; flex-direction: column;
+    padding: 16px 12px; gap: 4px; overflow-y: auto;
+  }
+  .sidebar-section-label { font-size: 10px; font-weight: 500; color: var(--text-faint); letter-spacing: 0.9px; text-transform: uppercase; padding: 8px 8px 4px; }
+  .sidebar-btn {
+    display: flex; align-items: center; gap: 9px; padding: 9px 10px;
+    border-radius: var(--radius-sm); border: none; background: transparent;
+    font-family: var(--font-body); font-size: 13.5px; color: var(--text-muted);
+    cursor: pointer; transition: all 0.15s; text-align: left; width: 100%;
+  }
+  .sidebar-btn:hover { background: var(--surface-2); color: var(--text); }
+  .sidebar-btn.active { background: rgba(59,175,218,0.14); color: var(--accent); }
+  .sidebar-btn .sb-icon { width: 28px; height: 28px; border-radius: 7px; background: var(--surface); display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+  .sidebar-btn.active .sb-icon { background: rgba(59,175,218,0.2); }
+  .sidebar-btn .sb-badge { margin-left: auto; background: var(--accent); color: var(--navy); font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 10px; }
+  .sidebar-divider { border: none; border-top: 1px solid var(--border); margin: 8px 4px; }
+
+  /* ---- PAGES ---- */
+  .page { flex: 1; overflow: hidden; display: none; flex-direction: column; }
+  .page.active { display: flex; }
+
+  /* ---- CHAT PAGE ---- */
+  .chat-messages { flex: 1; overflow-y: auto; padding: 24px 0; display: flex; flex-direction: column; gap: 20px; }
+  .chat-messages::-webkit-scrollbar { width: 5px; }
+  .chat-messages::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 10px; }
+
+  .chat-outer { padding: 0 24px; display: flex; flex-direction: column; gap: 4px; }
+  .chat-outer.user { align-items: flex-end; }
+  .chat-outer.bot { align-items: flex-start; }
+
+  .chat-meta { font-size: 11px; color: var(--text-faint); display: flex; align-items: center; gap: 6px; padding: 0 6px; }
+  .chat-meta .bot-icon { width: 20px; height: 20px; border-radius: 6px; background: rgba(59,175,218,0.2); display: flex; align-items: center; justify-content: center; font-size: 10px; }
+
+  .chat-bubble {
+    max-width: 72%; border-radius: var(--radius); padding: 12px 16px; line-height: 1.65; font-size: 14px;
+    animation: bubbleIn 0.25s ease;
+  }
+  @keyframes bubbleIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .chat-bubble.user { background: var(--accent-dim); color: #fff; border-bottom-right-radius: 4px; }
+  .chat-bubble.bot { background: var(--surface); border: 1px solid var(--border); color: var(--text); border-bottom-left-radius: 4px; }
+  .chat-bubble.bot strong { color: var(--accent); font-weight: 500; }
+  .chat-bubble ul { padding-left: 18px; margin-top: 6px; display: flex; flex-direction: column; gap: 3px; }
+  .chat-bubble .source-tag { display: inline-block; background: rgba(59,175,218,0.1); color: var(--accent); font-size: 11px; padding: 2px 8px; border-radius: 10px; margin-top: 8px; border: 1px solid rgba(59,175,218,0.25); }
+
+  .suggestions { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 24px; }
+  .sug-chip {
+    background: var(--surface); border: 1px solid var(--border); color: var(--text-muted);
+    font-size: 12.5px; padding: 7px 13px; border-radius: 20px; cursor: pointer; font-family: var(--font-body);
+    transition: all 0.15s;
+  }
+  .sug-chip:hover { border-color: var(--accent); color: var(--accent); background: rgba(59,175,218,0.08); }
+
+  .chat-input-area {
+    padding: 16px 24px 20px; border-top: 1px solid var(--border);
+    background: var(--navy-mid); flex-shrink: 0;
+  }
+  .chat-input-row { display: flex; gap: 10px; align-items: flex-end; }
+  .chat-input-wrap { flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; display: flex; align-items: center; gap: 10px; transition: border-color 0.15s; }
+  .chat-input-wrap:focus-within { border-color: var(--accent); }
+  .chat-input { flex: 1; background: transparent; border: none; outline: none; color: var(--text); font-family: var(--font-body); font-size: 14px; resize: none; min-height: 22px; max-height: 100px; line-height: 1.5; }
+  .chat-input::placeholder { color: var(--text-faint); }
+  .chat-input-hint { font-size: 11px; color: var(--text-faint); padding-top: 6px; }
+
+  .send-btn {
+    width: 42px; height: 42px; border-radius: 11px; background: var(--accent); border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; font-size: 16px; transition: background 0.15s, transform 0.1s; flex-shrink: 0; color: var(--navy); font-weight: bold;
+  }
+  .send-btn:hover { background: #2FA8D6; }
+  .send-btn:active { transform: scale(0.95); }
+
+  .typing-indicator { display: flex; align-items: center; gap: 4px; padding: 10px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); border-bottom-left-radius: 4px; }
+  .typing-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-muted); animation: typingPulse 1.2s infinite; }
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typingPulse { 0%, 60%, 100% { opacity: 0.3; transform: scale(0.8); } 30% { opacity: 1; transform: scale(1); } }
+
+  /* ---- APPLICATION HELP PAGE (Day 8) ---- */
+  .page-content { flex: 1; overflow-y: auto; padding: 28px 28px; display: flex; flex-direction: column; gap: 20px; }
+  .page-header { display: flex; align-items: center; gap: 14px; padding-bottom: 4px; }
+  .page-icon { width: 44px; height: 44px; border-radius: 12px; background: rgba(242,168,59,0.15); display: flex; align-items: center; justify-content: center; font-size: 21px; border: 1px solid rgba(242,168,59,0.25); }
+  .page-title { font-family: var(--font-display); font-size: 24px; color: var(--text); }
+  .page-subtitle { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+  .progress-bar-track { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; height: 8px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--gold)); border-radius: 20px; transition: width 0.5s ease; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+
+  .steps-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .step-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px 18px; cursor: pointer; transition: all 0.2s;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .step-card:hover { border-color: var(--border-bright); transform: translateY(-2px); }
+  .step-card.done { border-color: rgba(39,174,122,0.35); background: rgba(39,174,122,0.05); }
+  .step-card.active-step { border-color: rgba(59,175,218,0.5); background: rgba(59,175,218,0.06); }
+  .step-card.missing { border-color: rgba(224,79,79,0.35); background: rgba(224,79,79,0.05); }
+  .step-header { display: flex; align-items: center; gap: 10px; }
+  .step-number { width: 26px; height: 26px; border-radius: 50%; background: var(--surface-2); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; color: var(--text-muted); flex-shrink: 0; }
+  .step-card.done .step-number { background: rgba(39,174,122,0.2); color: var(--success); }
+  .step-card.active-step .step-number { background: rgba(59,175,218,0.2); color: var(--accent); }
+  .step-card.missing .step-number { background: rgba(224,79,79,0.2); color: var(--danger); }
+  .step-title { font-size: 13.5px; font-weight: 500; color: var(--text); }
+  .step-status { display: flex; align-items: center; gap: 5px; font-size: 12px; }
+  .step-status.ok { color: var(--success); }
+  .step-status.warn { color: var(--warn); }
+  .step-status.err { color: var(--danger); }
+  .step-status.todo { color: var(--text-faint); }
+  .step-desc { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+
+  .checklist-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; }
+  .checklist-title { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .checklist-item { display: flex; align-items: flex-start; gap: 11px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+  .checklist-item:last-child { border-bottom: none; }
+  .check-toggle { width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid var(--text-faint); background: transparent; cursor: pointer; flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+  .check-toggle.checked { background: var(--success); border-color: var(--success); }
+  .check-toggle.checked::after { content: "✓"; font-size: 11px; color: white; font-weight: 700; }
+  .check-label { font-size: 13.5px; color: var(--text); line-height: 1.5; }
+  .check-required { font-size: 10px; background: rgba(224,79,79,0.15); color: var(--danger); padding: 1px 7px; border-radius: 8px; margin-left: 6px; }
+  .check-optional { font-size: 10px; background: rgba(59,175,218,0.1); color: var(--accent); padding: 1px 7px; border-radius: 8px; margin-left: 6px; }
+  .check-sublabel { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  .field-group { display: flex; flex-direction: column; gap: 6px; }
+  .field-label { font-size: 12px; color: var(--text-muted); font-weight: 500; display: flex; align-items: center; gap: 6px; }
+  .field-input, .field-select {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 9px 13px; color: var(--text); font-family: var(--font-body); font-size: 13.5px; outline: none; width: 100%;
+    transition: border-color 0.15s;
+  }
+  .field-input:focus, .field-select:focus { border-color: var(--accent); }
+  .field-input::placeholder { color: var(--text-faint); }
+  .field-select option { background: var(--navy-mid); }
+  .field-error { font-size: 11.5px; color: var(--danger); display: flex; align-items: center; gap: 4px; }
+  .field-ok { font-size: 11.5px; color: var(--success); display: flex; align-items: center; gap: 4px; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-grid.full { grid-template-columns: 1fr; }
+
+  .action-btn {
+    background: var(--accent); border: none; border-radius: var(--radius-sm); padding: 10px 20px;
+    color: var(--navy); font-family: var(--font-body); font-size: 14px; font-weight: 500; cursor: pointer;
+    transition: background 0.15s; display: flex; align-items: center; gap: 7px;
+  }
+  .action-btn:hover { background: #2FA8D6; }
+  .action-btn.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+  .action-btn.secondary:hover { border-color: var(--accent); color: var(--accent); }
+  .action-btn.gold { background: var(--gold); }
+  .action-btn.gold:hover { background: var(--gold-dim); }
+
+  .tip-banner { background: rgba(59,175,218,0.08); border: 1px solid rgba(59,175,218,0.25); border-radius: var(--radius-sm); padding: 11px 14px; display: flex; align-items: flex-start; gap: 10px; font-size: 13px; color: var(--text-muted); }
+  .tip-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+  /* ---- REGISTRATION PAGE ---- */
+  .reg-steps { display: flex; gap: 0; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); background: var(--surface); }
+  .reg-step { flex: 1; padding: 14px 10px; text-align: center; cursor: pointer; transition: all 0.15s; border-right: 1px solid var(--border); position: relative; }
+  .reg-step:last-child { border-right: none; }
+  .reg-step.completed { background: rgba(39,174,122,0.08); }
+  .reg-step.current { background: rgba(59,175,218,0.1); }
+  .reg-step-num { font-size: 11px; color: var(--text-faint); margin-bottom: 3px; }
+  .reg-step-label { font-size: 12px; font-weight: 500; color: var(--text-muted); }
+  .reg-step.current .reg-step-label { color: var(--accent); }
+  .reg-step.completed .reg-step-label { color: var(--success); }
+
+  /* ---- SFC PAGE ---- */
+  .faq-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .faq-q { padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-size: 14px; font-weight: 500; color: var(--text); }
+  .faq-q:hover { background: var(--surface-2); }
+  .faq-toggle { font-size: 18px; color: var(--text-muted); transition: transform 0.2s; }
+  .faq-a { padding: 0 18px 14px; font-size: 13.5px; color: var(--text-muted); line-height: 1.65; display: none; }
+  .faq-item.open .faq-a { display: block; }
+  .faq-item.open .faq-toggle { transform: rotate(45deg); }
+  .faq-item.open { border-color: var(--border-bright); }
+
+  /* ---- INTAKE MODAL (Day 1 concept screen) ---- */
+  .intent-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .intent-card {
+    background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius);
+    padding: 18px 16px; cursor: pointer; transition: all 0.2s; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  }
+  .intent-card:hover { border-color: var(--accent); background: rgba(59,175,218,0.06); transform: translateY(-3px); }
+  .intent-icon { font-size: 26px; }
+  .intent-label { font-size: 14px; font-weight: 500; color: var(--text); }
+  .intent-desc { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+
+  /* ---- WELCOME SCREEN ---- */
+  .welcome-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px 32px; gap: 20px; }
+  .welcome-logo-big { width: 70px; height: 70px; border-radius: 20px; background: linear-gradient(135deg, var(--accent), #1A78A0); display: flex; align-items: center; justify-content: center; font-size: 34px; margin-bottom: 4px; }
+  .welcome-title { font-family: var(--font-display); font-size: 32px; color: var(--text); }
+  .welcome-sub { font-size: 15px; color: var(--text-muted); max-width: 440px; line-height: 1.6; }
+
+  /* Scrollbar global */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 4px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-logo">
+      <div class="logo-mark">🎓</div>
+      <span class="logo-text">CampusMate</span>
+      <span class="logo-badge">AI Beta</span>
+    </div>
+    <div class="topbar-nav">
+      <button class="nav-btn active" onclick="showPage('chat')">💬 Chat Support</button>
+      <button class="nav-btn" onclick="showPage('admission')">📋 Admission</button>
+      <button class="nav-btn" onclick="showPage('registration')">📝 Registration</button>
+      <button class="nav-btn" onclick="showPage('sfc')">💰 SFC</button>
+      <button class="nav-btn" onclick="showPage('apphelp')">🗂️ Application Help</button>
+    </div>
+    <div class="topbar-right">
+      <div class="status-dot"></div>
+      <span class="status-label">AI Online</span>
+      <div class="user-avatar">ST</div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-section-label">Support</div>
+      <button class="sidebar-btn active" onclick="showPage('chat')">
+        <div class="sb-icon">💬</div>
+        Ask CampusMate
+        <span class="sb-badge">3</span>
+      </button>
+      <button class="sidebar-btn" onclick="showPage('apphelp')">
+        <div class="sb-icon">🗂️</div>
+        Application Help
+      </button>
+      <button class="sidebar-btn" onclick="showPage('sfc')">
+        <div class="sb-icon">💰</div>
+        SFC Support
+      </button>
+      <hr class="sidebar-divider" />
+      <div class="sidebar-section-label">Academic</div>
+      <button class="sidebar-btn" onclick="showPage('admission')">
+        <div class="sb-icon">📋</div>
+        Admission Info
+      </button>
+      <button class="sidebar-btn" onclick="showPage('registration')">
+        <div class="sb-icon">📝</div>
+        Registration
+      </button>
+      <hr class="sidebar-divider" />
+      <div class="sidebar-section-label">My Session</div>
+      <button class="sidebar-btn">
+        <div class="sb-icon">🕐</div>
+        Chat History
+      </button>
+      <button class="sidebar-btn">
+        <div class="sb-icon">📌</div>
+        Saved Answers
+      </button>
+    </div>
+
+    <!-- ======================== CHAT PAGE ======================== -->
+    <div class="page active" id="page-chat">
+      <div class="chat-messages" id="chatMessages">
+
+        <!-- Bot welcome -->
+        <div class="chat-outer bot">
+          <div class="chat-meta"><div class="bot-icon">🎓</div> CampusMate AI · just now</div>
+          <div class="chat-bubble bot">
+            Hello! 👋 I'm <strong>CampusMate</strong>, your AI-powered student support assistant.<br><br>
+            I can help you with:
+            <ul>
+              <li>Admission requirements & deadlines</li>
+              <li>Course registration guidance</li>
+              <li>Student Financial Counseling (SFC)</li>
+              <li>Application form assistance</li>
+            </ul>
+            <span class="source-tag">📚 Source: University Knowledge Base</span>
+          </div>
+        </div>
+
+        <!-- Suggestions -->
+        <div class="suggestions">
+          <button class="sug-chip" onclick="sendSuggestion('What are the admission requirements?')">Admission requirements</button>
+          <button class="sug-chip" onclick="sendSuggestion('How do I register for courses?')">Course registration</button>
+          <button class="sug-chip" onclick="sendSuggestion('How does SFC work?')">About SFC</button>
+          <button class="sug-chip" onclick="sendSuggestion('Help me with my application form')">Application help</button>
+        </div>
+
+        <!-- Example conversation -->
+        <div class="chat-outer user">
+          <div class="chat-meta">You · 2 min ago</div>
+          <div class="chat-bubble user">What are the admission requirements for undergraduate programs?</div>
+        </div>
+
+        <div class="chat-outer bot">
+          <div class="chat-meta"><div class="bot-icon">🎓</div> CampusMate AI · 2 min ago</div>
+          <div class="chat-bubble bot">
+            <strong>Undergraduate Admission Requirements</strong><br><br>
+            To apply for our undergraduate programs, you'll need:
+            <ul>
+              <li>Completed online application form</li>
+              <li>Attested matriculation / intermediate certificate (min. 45%)</li>
+              <li>CNIC / B-Form copy</li>
+              <li>4 recent passport-size photographs</li>
+              <li>Entry test registration and score card</li>
+            </ul>
+            <br>Application deadline is typically <strong>August 31</strong> for fall intake.<br>
+            <span class="source-tag">📚 Admissions Policy 2024 · Section 3.1</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Typing + Input -->
+      <div class="chat-input-area">
+        <div class="chat-input-row">
+          <div class="chat-input-wrap">
+            <textarea class="chat-input" id="chatInput" placeholder="Ask about admission, registration, SFC, or your application…" rows="1" onkeydown="handleEnter(event)" oninput="autoResize(this)"></textarea>
+          </div>
+          <button class="send-btn" onclick="sendMessage()">➤</button>
+        </div>
+        <div class="chat-input-hint">Press Enter to send · Shift+Enter for new line · Answers sourced from official documents</div>
+      </div>
+    </div>
+
+    <!-- ======================== ADMISSION PAGE ======================== -->
+    <div class="page" id="page-admission">
+      <div class="page-content">
+        <div class="page-header">
+          <div class="page-icon">📋</div>
+          <div>
+            <div class="page-title">Admission Information</div>
+            <div class="page-subtitle">Requirements, timelines, and contact points</div>
+          </div>
+        </div>
+        <div class="tip-banner"><span class="tip-icon">ℹ️</span> All information is sourced from the official Admissions Policy 2024. For queries, visit the Admission Office or use Chat Support.</div>
+
+        <div class="form-grid">
+          <div class="checklist-card">
+            <div class="checklist-title">🎓 Undergraduate Requirements</div>
+            <div class="checklist-item"><div class="check-label">Matriculation / O-Levels <span class="check-required">Required</span><div class="check-sublabel">Min. 45% or equivalent grade</div></div></div>
+            <div class="checklist-item"><div class="check-label">Intermediate / A-Levels <span class="check-required">Required</span><div class="check-sublabel">In relevant subjects</div></div></div>
+            <div class="checklist-item"><div class="check-label">Entry Test Score <span class="check-required">Required</span><div class="check-sublabel">University entrance exam</div></div></div>
+            <div class="checklist-item"><div class="check-label">CNIC / B-Form <span class="check-required">Required</span></div></div>
+            <div class="checklist-item"><div class="check-label">Domicile Certificate <span class="check-optional">Optional</span><div class="check-sublabel">For provincial quota applicants</div></div></div>
+          </div>
+          <div class="checklist-card">
+            <div class="checklist-title">📅 Key Dates</div>
+            <div class="checklist-item"><div class="check-label"><strong>Application Opens</strong><div class="check-sublabel">July 1 — Fall Intake</div></div></div>
+            <div class="checklist-item"><div class="check-label"><strong>Entry Test</strong><div class="check-sublabel">August 15</div></div></div>
+            <div class="checklist-item"><div class="check-label"><strong>Merit List</strong><div class="check-sublabel">August 25</div></div></div>
+            <div class="checklist-item"><div class="check-label"><strong>Last Date to Apply</strong><div class="check-sublabel">August 31</div></div></div>
+            <div class="checklist-item"><div class="check-label"><strong>Semester Starts</strong><div class="check-sublabel">September 10</div></div></div>
+          </div>
+        </div>
+
+        <div class="form-grid full">
+          <div class="checklist-card">
+            <div class="checklist-title">📞 Admission Office Contacts</div>
+            <div class="form-grid">
+              <div class="checklist-item" style="flex-direction:column; align-items:flex-start; gap:4px">
+                <div class="check-label" style="font-weight:500">Walk-in</div>
+                <div class="check-sublabel">Admission Block, Ground Floor — Mon–Sat, 9am–4pm</div>
+              </div>
+              <div class="checklist-item" style="flex-direction:column; align-items:flex-start; gap:4px">
+                <div class="check-label" style="font-weight:500">Email</div>
+                <div class="check-sublabel">admissions@university.edu.pk</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="action-btn" onclick="showPage('apphelp')">🗂️ Start Application</button>
+          <button class="action-btn secondary" onclick="showPage('chat')">💬 Ask a Question</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================== REGISTRATION PAGE ======================== -->
+    <div class="page" id="page-registration">
+      <div class="page-content">
+        <div class="page-header">
+          <div class="page-icon">📝</div>
+          <div>
+            <div class="page-title">Course Registration</div>
+            <div class="page-subtitle">Semester enrollment and course selection guide</div>
+          </div>
+        </div>
+
+        <!-- Step progress -->
+        <div class="reg-steps">
+          <div class="reg-step completed">
+            <div class="reg-step-num">Step 1</div>
+            <div class="reg-step-label">✓ Verify Eligibility</div>
+          </div>
+          <div class="reg-step current">
+            <div class="reg-step-num">Step 2</div>
+            <div class="reg-step-label">Select Courses</div>
+          </div>
+          <div class="reg-step">
+            <div class="reg-step-num">Step 3</div>
+            <div class="reg-step-label">Pay Fee Challan</div>
+          </div>
+          <div class="reg-step">
+            <div class="reg-step-num">Step 4</div>
+            <div class="reg-step-label">Confirm Enrollment</div>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <div class="checklist-card">
+              <div class="checklist-title">📌 Current Semester Info</div>
+              <div class="checklist-item"><div class="check-label">Semester<div class="check-sublabel">Fall 2024</div></div></div>
+              <div class="checklist-item"><div class="check-label">Registration Window<div class="check-sublabel">Sep 1 – Sep 10, 2024</div></div></div>
+              <div class="checklist-item"><div class="check-label">Max Credit Hours<div class="check-sublabel">18 CH (with advisor approval)</div></div></div>
+              <div class="checklist-item"><div class="check-label">Late Registration Fee<div class="check-sublabel">PKR 500/day after deadline</div></div></div>
+            </div>
+            <div class="tip-banner"><span class="tip-icon">💡</span> Keep your student ID and last semester's result available. Registration is blocked if your CGPA is below 1.5.</div>
+          </div>
+          <div class="checklist-card">
+            <div class="checklist-title">✅ Registration Checklist</div>
+            <div class="checklist-item">
+              <div class="check-toggle checked" id="rc1" onclick="toggleCheck('rc1')"></div>
+              <div class="check-label">Clear previous semester dues<span class="check-required">Required</span></div>
+            </div>
+            <div class="checklist-item">
+              <div class="check-toggle checked" id="rc2" onclick="toggleCheck('rc2')"></div>
+              <div class="check-label">Check pre-requisites for courses<span class="check-required">Required</span></div>
+            </div>
+            <div class="checklist-item">
+              <div class="check-toggle" id="rc3" onclick="toggleCheck('rc3')"></div>
+              <div class="check-label">Get advisor approval (if >15 CH)<span class="check-optional">If needed</span></div>
+            </div>
+            <div class="checklist-item">
+              <div class="check-toggle" id="rc4" onclick="toggleCheck('rc4')"></div>
+              <div class="check-label">Submit online course selection form<span class="check-required">Required</span></div>
+            </div>
+            <div class="checklist-item">
+              <div class="check-toggle" id="rc5" onclick="toggleCheck('rc5')"></div>
+              <div class="check-label">Pay fee challan at bank<span class="check-required">Required</span></div>
+            </div>
+            <div class="checklist-item">
+              <div class="check-toggle" id="rc6" onclick="toggleCheck('rc6')"></div>
+              <div class="check-label">Upload challan receipt to portal<span class="check-required">Required</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="action-btn" onclick="showPage('chat')">💬 Ask About Registration</button>
+          <button class="action-btn secondary">📥 Download Course List</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================== SFC PAGE ======================== -->
+    <div class="page" id="page-sfc">
+      <div class="page-content">
+        <div class="page-header">
+          <div class="page-icon">💰</div>
+          <div>
+            <div class="page-title">Student Financial Counseling</div>
+            <div class="page-subtitle">Scholarships, fee deferrals, and financial support</div>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="checklist-card">
+            <div class="checklist-title">🏆 Available Scholarships</div>
+            <div class="checklist-item"><div class="check-label" style="font-weight:500">Need-based Scholarship<div class="check-sublabel">Up to 100% fee waiver · Apply by Oct 15</div></div></div>
+            <div class="checklist-item"><div class="check-label" style="font-weight:500">Merit Scholarship<div class="check-sublabel">CGPA ≥ 3.5 · 25–50% fee reduction</div></div></div>
+            <div class="checklist-item"><div class="check-label" style="font-weight:500">HEC Need-Based Program<div class="check-sublabel">External · Apply via HEC portal</div></div></div>
+            <div class="checklist-item"><div class="check-label" style="font-weight:500">Sports / Arts Quota<div class="check-sublabel">Special talent recognition · By nomination</div></div></div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <div class="checklist-card">
+              <div class="checklist-title">📋 Fee Deferral Options</div>
+              <div class="checklist-item"><div class="check-label">Installment Plan<div class="check-sublabel">Split fee into 2–3 installments</div></div></div>
+              <div class="checklist-item"><div class="check-label">Emergency Deferral<div class="check-sublabel">30-day extension on valid grounds</div></div></div>
+            </div>
+            <div class="tip-banner"><span class="tip-icon">📌</span> Visit the SFC Office (Admin Block Room 104) with your last semester result and income certificate for a personalized assessment.</div>
+          </div>
+        </div>
+
+        <div class="checklist-card">
+          <div class="checklist-title">❓ Frequently Asked Questions</div>
+          <div class="faq-item" onclick="toggleFaq(this)">
+            <div class="faq-q">How do I apply for need-based financial aid? <span class="faq-toggle">+</span></div>
+            <div class="faq-a">Submit the SFC Application Form along with your family income certificate, CNIC copies, and last semester result to the SFC office. Processing takes 5–7 working days.</div>
+          </div>
+          <div class="faq-item" onclick="toggleFaq(this)">
+            <div class="faq-q">Can I get both a merit and a need-based scholarship? <span class="faq-toggle">+</span></div>
+            <div class="faq-a">No, you may only receive one scholarship per semester. If eligible for both, the higher-value scholarship is applied automatically.</div>
+          </div>
+          <div class="faq-item" onclick="toggleFaq(this)">
+            <div class="faq-q">What documents are needed for a fee installment plan? <span class="faq-toggle">+</span></div>
+            <div class="faq-a">You need a signed installment request form, proof of financial hardship (bank statement or income certificate), and your registration confirmation slip.</div>
+          </div>
+          <div class="faq-item" onclick="toggleFaq(this)">
+            <div class="faq-q">Will my scholarship be renewed next semester automatically? <span class="faq-toggle">+</span></div>
+            <div class="faq-a">Merit scholarships renew automatically if you maintain the required CGPA. Need-based scholarships require annual re-application.</div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="action-btn gold">📄 Download SFC Form</button>
+          <button class="action-btn secondary" onclick="showPage('chat')">💬 Chat with SFC Support</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================== APPLICATION HELP PAGE (Day 8 Core) ======================== -->
+    <div class="page" id="page-apphelp">
+      <div class="page-content">
+        <div class="page-header">
+          <div class="page-icon">🗂️</div>
+          <div>
+            <div class="page-title">Application Help</div>
+            <div class="page-subtitle">Guided form completion with AI-powered validation</div>
+          </div>
+        </div>
+
+        <!-- Progress -->
+        <div class="checklist-card" style="padding: 16px 20px;">
+          <div class="progress-label">
+            <span>Application Completion</span>
+            <span id="progressPct">40%</span>
+          </div>
+          <div class="progress-bar-track">
+            <div class="progress-bar-fill" id="progressFill" style="width: 40%;"></div>
+          </div>
+          <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+            <span style="font-size:12px; color: var(--success);">✓ Personal Info</span>
+            <span style="font-size:12px; color: var(--success);">✓ Academic Records</span>
+            <span style="font-size:12px; color: var(--warn);">⚠ Documents</span>
+            <span style="font-size:12px; color: var(--danger);">✗ Program Choice</span>
+            <span style="font-size:12px; color: var(--text-faint);">○ Declaration</span>
+          </div>
+        </div>
+
+        <!-- Step cards overview (Day 8 step checklist) -->
+        <div class="steps-grid">
+          <div class="step-card done">
+            <div class="step-header">
+              <div class="step-number">1</div>
+              <div class="step-title">Personal Information</div>
+            </div>
+            <div class="step-status ok">✓ Complete</div>
+            <div class="step-desc">Name, CNIC, date of birth, and contact details verified.</div>
+          </div>
+          <div class="step-card done">
+            <div class="step-header">
+              <div class="step-number">2</div>
+              <div class="step-title">Academic Records</div>
+            </div>
+            <div class="step-status ok">✓ Complete</div>
+            <div class="step-desc">Matric and intermediate marks entered and validated.</div>
+          </div>
+          <div class="step-card active-step">
+            <div class="step-header">
+              <div class="step-number">3</div>
+              <div class="step-title">Documents Upload</div>
+            </div>
+            <div class="step-status warn">⚠ Incomplete — 2 missing</div>
+            <div class="step-desc">CNIC copy uploaded. Entry test slip and domicile missing.</div>
+          </div>
+          <div class="step-card missing">
+            <div class="step-header">
+              <div class="step-number">4</div>
+              <div class="step-title">Program & Campus Choice</div>
+            </div>
+            <div class="step-status err">✗ Not started</div>
+            <div class="step-desc">Select your preferred program and campus location.</div>
+          </div>
+          <div class="step-card" style="opacity:0.6;">
+            <div class="step-header">
+              <div class="step-number">5</div>
+              <div class="step-title">Declaration & Submit</div>
+            </div>
+            <div class="step-status todo">○ Locked — complete steps above</div>
+            <div class="step-desc">Final review and application submission.</div>
+          </div>
+        </div>
+
+        <!-- Active form: Step 3 - Documents -->
+<div class="checklist-card">
+  <div class="checklist-title">
+    📎 Step 3 — Documents Upload 
+    <span style="font-size:12px; background: rgba(240,164,58,0.15); color: var(--warn); padding:2px 10px; border-radius:8px; margin-left:8px;">
+      In Progress
+    </span>
+  </div>
+
+  <div class="tip-banner" style="margin-bottom:14px;">
+    <span class="tip-icon">💡</span>
+    Upload clear scanned copies (JPG or PDF, max 2MB each). Blurry or expired documents will be rejected.
+  </div>
+
+  <!-- DOC 1 -->
+  <div class="checklist-item">
+    <div class="check-toggle" id="doc1" onclick="toggleCheck('doc1')"></div>
+    <div style="flex:1;">
+      <div class="check-label">CNIC / B-Form Copy <span class="check-required">Required</span></div>
+      <div class="check-sublabel" id="doc1sub">Not uploaded yet</div>
+    </div>
+
+    <input 
+      type="file" 
+      id="doc1File" 
+      accept=".pdf,.jpg,.jpeg,.png" 
+      style="display:none;" 
+      onchange="handleFileUpload('doc1File','doc1','doc1sub')" 
+    />
+
+    <button 
+      class="action-btn secondary" 
+      style="padding:6px 12px; font-size:12px; flex-shrink:0;" 
+      onclick="document.getElementById('doc1File').click()">
+      📤 Upload
+    </button>
+  </div>
+
+  <!-- DOC 2 -->
+<div class="checklist-item">
+  <div class="check-toggle" id="doc2" onclick="toggleCheck('doc2')"></div>
+  <div style="flex:1;">
+    <div class="check-label">
+      Academic Documents 
+      <span class="check-required">Required</span>
+    </div>
+    <div class="check-sublabel" id="doc2sub">
+      Upload Matric Certificate, 1st Year Marksheet, and 2nd Year Marksheet
+    </div>
+  </div>
+
+  <input 
+    type="file" 
+    id="doc2File" 
+    accept=".pdf,.jpg,.jpeg,.png" 
+    multiple
+    style="display:none;" 
+    onchange="handleMultipleFileUpload('doc2File','doc2','doc2sub')" 
+  />
+
+  <button 
+    class="action-btn secondary" 
+    style="padding:6px 12px; font-size:12px; flex-shrink:0;" 
+    onclick="document.getElementById('doc2File').click()">
+    📤 Upload
+  </button>
+</div>
+
+  <!-- DOC 3 -->
+  <div class="checklist-item">
+    <div class="check-toggle" id="doc3" onclick="toggleCheck('doc3')"></div>
+    <div style="flex:1;">
+      <div class="check-label">Domicile Certificate <span class="check-optional">Optional</span></div>
+      <div class="check-sublabel" id="doc3sub">Not uploaded yet — required for provincial quota</div>
+    </div>
+
+    <input 
+      type="file" 
+      id="doc3File" 
+      accept=".pdf,.jpg,.jpeg,.png" 
+      style="display:none;" 
+      onchange="handleFileUpload('doc3File','doc3','doc3sub')" 
+    />
+
+    <button 
+      class="action-btn secondary" 
+      style="padding:6px 12px; font-size:12px; flex-shrink:0;" 
+      onclick="document.getElementById('doc3File').click()">
+      📤 Upload
+    </button>
+  </div>
+
+  <!-- DOC 4 -->
+  <div class="checklist-item">
+    <div class="check-toggle" id="doc4" onclick="toggleCheck('doc4')"></div>
+    <div style="flex:1;">
+      <div class="check-label">Passport-size Photographs (4x) <span class="check-required">Required</span></div>
+      <div class="check-sublabel" id="doc4sub">Not uploaded yet</div>
+    </div>
+
+    <input 
+      type="file" 
+      id="doc4File" 
+      accept=".jpg,.jpeg,.png,.zip" 
+      style="display:none;" 
+      onchange="handleFileUpload('doc4File','doc4','doc4sub')" 
+    />
+
+    <button 
+      class="action-btn secondary" 
+      style="padding:6px 12px; font-size:12px; flex-shrink:0;" 
+      onclick="document.getElementById('doc4File').click()">
+      📤 Upload
+    </button>
+  </div>
+</div>
+        <!-- Step 4: Program selection form -->
+        <div class="checklist-card">
+          <div class="checklist-title">🎓 Step 4 — Program & Campus Choice <span style="font-size:12px; background: rgba(224,79,79,0.12); color: var(--danger); padding:2px 10px; border-radius:8px; margin-left:8px;">Required</span></div>
+          <div class="form-grid" style="margin-top: 6px;">
+            <div class="field-group">
+              <label class="field-label">Preferred Program <span class="check-required">Required</span></label>
+              <select class="field-select" id="progSelect" onchange="validateProg()">
+                <option value="">— Select a program —</option>
+                <option value="bscs">BS Computer Science</option>
+                <option value="bsit">BS Information Technology</option>
+                <option value="bsse">BS Software Engineering</option>
+                <option value="bba">BBA (Hons)</option>
+                <option value="bsee">BS Electrical Engineering</option>
+              </select>
+              <div id="progError" class="field-error" style="display:none;">⚠ Please select a program to continue.</div>
+              <div id="progOk" class="field-ok" style="display:none;">✓ Program selected</div>
+            </div>
+            <div class="field-group">
+  <label class="field-label">Campus</label>
+  <input class="field-input" value="Main Campus" readonly />
+</div>
+            <div class="field-group">
+              <label class="field-label">Second Program Choice <span class="check-optional">Optional</span></label>
+              <select class="field-select">
+                <option value="">— Optional backup choice —</option>
+                <option value="bscs">BS Computer Science</option>
+                <option value="bsit">BS Information Technology</option>
+                <option value="bsse">BS Software Engineering</option>
+                <option value="bba">BBA (Hons)</option>
+              </select>
+            </div>
+            <div class="field-group">
+  <label class="field-label">Result Status</label>
+  <select class="field-select" id="resultStatus">
+    <option value="">— Select result status —</option>
+    <option value="completed">Completed</option>
+    <option value="awaiting">Awaiting Result</option>
+  </select>
+</div>
+          </div>
+        </div>
+<div class="checklist-card">
+  <div class="checklist-title">🤖 Backend Application Eligibility Check</div>
+
+  <div class="form-grid">
+    <div class="field-group">
+      <label class="field-label">Name</label>
+      <input class="field-input" id="appName" placeholder="Ali" />
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Program</label>
+      <input class="field-input" id="appProgram" placeholder="BSCS" />
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Qualification</label>
+      <input class="field-input" id="appQualification" placeholder="Intermediate" />
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Percentage</label>
+      <input class="field-input" id="appPercentage" type="number" placeholder="55" />
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Background</label>
+      <select class="field-select" id="appBackground">
+        <option value="">Select background</option>
+        <option value="Pre-Engineering">Pre-Engineering</option>
+        <option value="Computer Science">Computer Science</option>
+        <option value="Pre-Medical">Pre-Medical</option>
+        <option value="Commerce">Commerce</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Result Status</label>
+      <select class="field-select" id="appResultStatus">
+        <option value="">Select status</option>
+        <option value="Completed">Completed</option>
+        <option value="Awaiting">Awaiting</option>
+      </select>
+    </div>
+  </div>
+
+  <div style="display:flex; gap:10px; margin-top:14px;">
+    <button class="action-btn" onclick="checkApplicationHelp()">Check Application</button>
+  </div>
+
+  <div id="applicationHelpResult" class="tip-banner" style="display:none; margin-top:14px;"></div>
+</div>        
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="action-btn" onclick="saveProgress()">💾 Save Progress</button>
+          <button class="action-btn secondary" onclick="showPage('chat')">💬 Need Help? Ask AI</button>
+          <button class="action-btn secondary" onclick="previewApplication()">👁️ Preview Application</button>
+        </div>
+
+        <div id="saveMsg" style="display:none;" class="tip-banner">
+          <span class="tip-icon">✅</span> Progress saved successfully! Your application is auto-saved every 5 minutes.
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.sidebar-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+}
+
+function toggleCheck(id) {
+  const el = document.getElementById(id);
+  el.classList.toggle('checked');
+  updateProgress();
+}
+
+function updateProgress() {
+  const checks = document.querySelectorAll('#page-apphelp .check-toggle');
+  const done = document.querySelectorAll('#page-apphelp .check-toggle.checked').length;
+  const pct = Math.round((done / checks.length) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressPct').textContent = pct + '%';
+}
+
+function toggleFaq(el) { el.classList.toggle('open'); }
+
+function validateProg() {
+  const v = document.getElementById('progSelect').value;
+  document.getElementById('progError').style.display = v ? 'none' : 'flex';
+  document.getElementById('progOk').style.display = v ? 'flex' : 'none';
+}
+
+
+
+function validateScore() {
+  const v = parseInt(document.getElementById('testScore').value);
+  const msg = document.getElementById('scoreMsg');
+  if (!v) { msg.textContent = ''; return; }
+  if (v >= 70) { msg.style.color = 'var(--success)'; msg.textContent = '✓ Eligible for most programs'; }
+  else if (v >= 50) { msg.style.color = 'var(--warn)'; msg.textContent = '⚠ Eligible for selected programs only'; }
+  else { msg.style.color = 'var(--danger)'; msg.textContent = '✗ Below minimum threshold (50)'; }
+}
+
+function simulateUpload(toggleId, subId, filename) {
+  document.getElementById(subId).textContent = 'Uploading…';
+  setTimeout(() => {
+    document.getElementById(subId).textContent = 'Uploaded: ' + filename + ' · ✓ Verified';
+    document.getElementById(toggleId).classList.add('checked');
+    updateProgress();
+  }, 1200);
+}
+
+function saveProgress() {
+  const msg = document.getElementById('saveMsg');
+  msg.style.display = 'flex';
+  setTimeout(() => { msg.style.display = 'none'; }, 3500);
+}
+
+function handleEnter(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 100) + 'px';
+}
+
+function sendSuggestion(text) {
+  document.getElementById('chatInput').value = text;
+  sendMessage();
+}
+
+const botReplies = {
+  'admission': 'For <strong>undergraduate admission</strong>, you need: Matric + Intermediate certificates (min 45%), entry test score, CNIC, and 4 passport photos. The deadline for Fall 2024 is <strong>August 31</strong>.<br><br><span class="source-tag">📚 Admissions Policy 2024 · Section 3.1</span>',
+  'registration': 'To <strong>register for courses</strong>: First clear any outstanding dues, then log in to the student portal, select your courses (max 18 CH), get advisor approval if needed, and pay the challan before the deadline.<br><br><span class="source-tag">📚 Academic Regulations · Section 7</span>',
+  'sfc': 'The <strong>Student Financial Counseling (SFC)</strong> office provides need-based scholarships, merit scholarships, and installment plans. Visit Room 104, Admin Block with your income certificate and result card.<br><br><span class="source-tag">📚 Financial Aid Policy 2024</span>',
+  'application': 'I can guide you through your application! Currently, <strong>2 documents are missing</strong> from Step 3 (entry test slip & domicile) and Step 4 (program choice) is not completed. Click <em>Application Help</em> to continue.<br><br><span class="source-tag">📋 Your Application Draft</span>',
+  'default': 'That\'s a great question! Based on the university knowledge base, I\'d recommend visiting the relevant office or checking the official portal. You can also ask me to clarify any specific policy or step.<br><br><span class="source-tag">📚 CampusMate Knowledge Base</span>'
+};
+
+function getBotReply(text) {
+  const t = text.toLowerCase();
+  if (t.includes('admission') || t.includes('requirement') || t.includes('apply')) return botReplies.admission;
+  if (t.includes('registr') || t.includes('course') || t.includes('enroll')) return botReplies.registration;
+  if (t.includes('sfc') || t.includes('scholar') || t.includes('financial') || t.includes('fee')) return botReplies.sfc;
+  if (t.includes('application') || t.includes('form') || t.includes('document')) return botReplies.application;
+  return botReplies.default;
+}
+
+async function sendMessage() {
+  const inp = document.getElementById('chatInput');
+  const text = inp.value.trim();
+  if (!text) return;
+
+  inp.value = '';
+  inp.style.height = 'auto';
+
+  const msgs = document.getElementById('chatMessages');
+
+  const userDiv = document.createElement('div');
+  userDiv.className = 'chat-outer user';
+  userDiv.innerHTML = `
+    <div class="chat-meta">You · just now</div>
+    <div class="chat-bubble user">${text}</div>
+  `;
+  msgs.appendChild(userDiv);
+
+  const typingDiv = document.createElement('div');
+  typingDiv.className = 'chat-outer bot';
+  typingDiv.id = 'typing';
+  typingDiv.innerHTML = `
+    <div class="chat-meta"><div class="bot-icon">🎓</div> CampusMate AI is typing…</div>
+    <div class="typing-indicator">
+      <div class="typing-dot"></div>
+      <div class="typing-dot"></div>
+      <div class="typing-dot"></div>
+    </div>
+  `;
+  msgs.appendChild(typingDiv);
+  msgs.scrollTop = msgs.scrollHeight;
+
+  try {
+    const response = await fetch("http://127.0.0.1:5000/ask", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        question: text
+      })
+    });
+
+    const data = await response.json();
+
+    typingDiv.remove();
+
+    const botDiv = document.createElement('div');
+    botDiv.className = 'chat-outer bot';
+
+    botDiv.innerHTML = `
+      <div class="chat-meta"><div class="bot-icon">🎓</div> CampusMate AI · just now</div>
+      <div class="chat-bubble bot">
+        <strong>${data.category}</strong><br><br>
+        ${data.answer}
+        <br>
+        <span class="source-tag">📚 Source: CampusMate Backend API</span>
+      </div>
+    `;
+
+    msgs.appendChild(botDiv);
+    msgs.scrollTop = msgs.scrollHeight;
+
+  } catch (error) {
+    typingDiv.remove();
+
+    const botDiv = document.createElement('div');
+    botDiv.className = 'chat-outer bot';
+    botDiv.innerHTML = `
+      <div class="chat-meta"><div class="bot-icon">🎓</div> CampusMate AI · just now</div>
+      <div class="chat-bubble bot">
+        Sorry, I could not connect to the CampusMate backend. Please make sure the Flask server is running.
+      </div>
+    `;
+
+    msgs.appendChild(botDiv);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+}
+
+async function checkApplicationHelp() {
+  const resultBox = document.getElementById("applicationHelpResult");
+
+  const payload = {
+    name: document.getElementById("appName").value,
+    program: document.getElementById("appProgram").value,
+    qualification: document.getElementById("appQualification").value,
+    percentage: document.getElementById("appPercentage").value,
+    background: document.getElementById("appBackground").value,
+    result_status: document.getElementById("appResultStatus").value
+  };
+
+  try {
+    const response = await fetch("http://127.0.0.1:5000/application-help", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(payload)
+    });
+
+    const data = await response.json();
+
+    resultBox.style.display = "flex";
+
+    if (data.status === "Incomplete") {
+      resultBox.innerHTML = `
+        <span class="tip-icon">⚠️</span>
+        <span>
+          <strong>Status:</strong> ${data.status}<br>
+          <strong>Missing:</strong> ${(data.missing_fields || data.missing_documents || []).join(", ")}<br>
+          ${data.message}
+        </span>
+      `;
+    } else {
+      resultBox.innerHTML = `
+        <span class="tip-icon">✅</span>
+        <span>
+          <strong>Status:</strong> ${data.status}<br>
+          <strong>Program:</strong> ${data.program}<br>
+          <strong>Background:</strong> ${data.background}<br>
+          <strong>Guidance:</strong> ${data.guidance}
+        </span>
+      `;
+    }
+
+  } catch (error) {
+    resultBox.style.display = "flex";
+    resultBox.innerHTML = `
+      <span class="tip-icon">❌</span>
+      <span>Could not connect to backend. Please make sure Flask server is running.</span>
+    `;
+  }
+}
+
+function handleFileUpload(fileInputId, toggleId, subId) {
+  const fileInput = document.getElementById(fileInputId);
+  const file = fileInput.files[0];
+
+  if (!file) return;
+
+  document.getElementById(subId).textContent = 'Selected: ' + file.name + ' · ✓ Ready for upload';
+  document.getElementById(toggleId).classList.add('checked');
+  updateProgress();
+}
+
+function handleMultipleFileUpload(fileInputId, toggleId, subId) {
+  const fileInput = document.getElementById(fileInputId);
+  const files = fileInput.files;
+
+  if (!files || files.length === 0) return;
+
+  if (files.length < 3) {
+    document.getElementById(subId).textContent = 
+      "Please select all 3 files: Matric Certificate, 1st Year Marksheet, and 2nd Year Marksheet.";
+    return;
+  }
+
+  let fileNames = [];
+
+  for (let i = 0; i < files.length; i++) {
+    fileNames.push(files[i].name);
+  }
+
+  document.getElementById(subId).textContent = 
+    "Selected: " + fileNames.join(", ") + " · ✓ Ready for upload";
+
+  document.getElementById(toggleId).classList.add("checked");
+  updateProgress();
+}
+
+function previewApplication() {
+  const program = document.getElementById("progSelect")?.value || "Not selected";
+  const resultStatus = document.getElementById("resultStatus")?.value || "Not selected";
+
+  const doc1 = document.getElementById("doc1").classList.contains("checked") ? "Uploaded" : "Missing";
+  const doc2 = document.getElementById("doc2").classList.contains("checked") ? "Uploaded" : "Missing";
+  const doc3 = document.getElementById("doc3").classList.contains("checked") ? "Uploaded" : "Missing";
+  const doc4 = document.getElementById("doc4").classList.contains("checked") ? "Uploaded" : "Missing";
+
+  alert(
+    "Application Preview\n\n" +
+    "Program: " + program + "\n" +
+    "Result Status: " + resultStatus + "\n\n" +
+    "Documents:\n" +
+    "CNIC / B-Form: " + doc1 + "\n" +
+    "Academic Documents: " + doc2 + "\n" +
+    "Domicile: " + doc3 + "\n" +
+    "Photographs: " + doc4
+  );
+}
+
+</script>
+</body>
+</html>
